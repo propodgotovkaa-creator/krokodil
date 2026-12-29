@@ -41,7 +41,9 @@ function notice(message){
 const fullscreen=()=>document.fullscreenElement||document.webkitFullscreenElement
 function syncFull(){
  const on=!!fullscreen()
- icon('full',on?'small':'full',on?'Выйти из полноэкранного режима':'На весь экран')
+ const label=on?'Выйти из полноэкранного режима':'На весь экран'
+ for(const id of ['full','menuFull'])icon(id,on?'small':'full',label)
+ $('menuFull').querySelector('span').textContent=on?'Свернуть экран':'На весь экран'
  $('notice').hidden=true
 }
 async function setFull(enter,manual=false){
@@ -55,7 +57,7 @@ async function setFull(enter,manual=false){
   if(manual)notice('Браузер ограничил полный экран. Игра занимает всё доступное место.')
  }
 }
-$('full').onclick=()=>setFull(!fullscreen(),true)
+$('menuFull').onclick=$('full').onclick=()=>setFull(!fullscreen(),true)
 for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(evt,syncFull)
 syncFull()
 function page(name){
@@ -195,7 +197,7 @@ logo.decode().then(()=>{
  for(let i=0;i<d.length;i+=4){
    const x=(i/4)%dim,y=Math.floor(i/4/dim)
    if(y>466&&y<635&&((x-389)**2+(y-552)**2<89**2||(x-710)**2+(y-552)**2<89**2))continue
-   d[i+3]=Math.min(255,(255-Math.min(d[i],d[i+1],d[i+2]))*2)
+   d[i+3]=Math.max(0,Math.min(255,(242-Math.min(d[i],d[i+1],d[i+2]))*2.6))
  }
  c.putImageData(pixels,0,0)
  logo.style.maskImage='url('+matte.toDataURL()+')'

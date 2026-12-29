@@ -16,30 +16,41 @@ export function createActor(stage,onPress) {
    stage.append(b)
    return b
  })
- // A soft matte blends the photography into the changing viewport.
- function matte(closed){
+ // Follow each pose in canvas coordinates. Offset shadows give a feathered
+ // alpha edge even where Safari has no CanvasRenderingContext2D.filter.
+ const poses={
+   base:'C187 278 234 175 368 159 C379 139 377 91 410 52 C461 -6 527 12 584 78 C615 42 637 13 687 13 C761 14 785 82 800 149 C936 161 1019 297 947 362 C944 412 975 475 942 579',
+   closed:'Q288 251 414 236 Q478 190 544 238 L605 256 Q692 174 774 258 C885 286 1018 432 945 587',
+   snap:'Q280 328 361 354 C381 226 505 168 585 286 C662 173 794 226 818 355 C932 347 1021 473 945 587'
+ }
+ function matte(head){
    const layer=document.createElement('canvas')
    layer.width=1080;layer.height=844
    const c=layer.getContext('2d')
-   c.translate(-10,-84)
-   c.filter='blur(9px)'
-   c.lineWidth=42
-   c.lineJoin='round'
-   const outline=new Path2D('M145 795 Q50 804 67 656 L86 614 Q-25 475 114 348 Q164 317 170 364 Q114 424 163 468 L235 425 '+(closed?
-   'Q326 270 606 303 Q905 257 982 580 L951 662':
-   'Q175 280 375 234 Q430 22 600 155 Q758 21 822 227 Q1026 265 971 450 L964 656')+
-   ' Q1080 820 1010 850 Q931 879 847 853 Q598 925 319 866 Q158 898 145 795Z')
-   c.fill(outline);c.stroke(outline)
+   const outline=new Path2D('M91 549 C-42 445 38 258 124 255 C154 252 167 274 143 299 Q87 351 158 387 Q186 363 224 350 '+head+
+     ' Q965 604 972 634 Q1031 663 1025 737 Q1017 772 850 759 Q600 818 323 774 Q114 806 136 703 C47 699 46 631 91 549Z')
+   c.translate(-1400,0)
+   c.shadowOffsetX=1400
+   c.shadowColor='black'
+   c.shadowBlur=5
+   c.fill(outline)
+   // Retain the soft contact shadows under the belly and feet.
+   c.shadowBlur=25
+   c.beginPath()
+   c.ellipse(580,746,444,49,0,0,2*Math.PI)
+   c.ellipse(186,686,113,31,0,0,2*Math.PI)
+   c.fill()
    return layer
  }
- const masks=[matte(false),matte(true)]
+ const masks=Object.fromEntries(Object.entries(poses).map(([key,path])=>[key,matte(path)]))
  function draw(now=performance.now()){
   if(!ready)return
   ctx.setTransform(1,0,0,1,-10,-84)
-  ctx.drawImage(frames[mode==='closed'||mode==='snap'?mode:'base'],10,84)
   const closed=mode==='closed'||mode==='snap'
+  const frame=closed?mode:'base'
+  ctx.drawImage(frames[frame],10,84)
   ctx.globalCompositeOperation='destination-in'
-  ctx.drawImage(masks[Number(closed)],10,84)
+  ctx.drawImage(masks[frame],10,84)
   ctx.globalCompositeOperation='source-over'
   if(closed)return
   if(blink||mode==='blink'){
