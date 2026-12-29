@@ -1,6 +1,6 @@
 import {Game} from './game.mjs'
-import {groups,modes,sound} from './sound-s.mjs?v=120'
-import {createActor} from './actor.mjs?v=120'
+import {groups,modes,sound} from './sound-s.mjs?v=121'
+import {createActor} from './actor.mjs?v=121'
 
 const $=id=>document.getElementById(id)
 const actor=createActor($('actor'),press)

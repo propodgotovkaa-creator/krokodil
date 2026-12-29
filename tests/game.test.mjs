@@ -68,9 +68,9 @@ test('Один игрок, пустое имя и число здоровых з
 
 test('Состав всех восьми колод', () => {
   assert.deepEqual(groups.map(g => g.cards.length), [20, 20, 20, 20, 80])
-  assert.deepEqual(modes.map(g => g.cards.length), [40, 40, 40])
+  assert.deepEqual(modes.map(g => g.cards.length), [20, 20, 20])
   assert.equal(new Set(groups.at(-1).cards.map(c => c.caption)).size, 80)
-  assert.equal(new Set([...groups, ...modes].flatMap(g => g.cards.map(c => c.image))).size, 120)
+  assert.equal(new Set([...groups, ...modes].flatMap(g => g.cards.map(c => c.image))).size, 100)
   assert.ok(modes[0].cards.every(c => c.caption.endsWith('.')))
   assert.ok(modes[1].cards.every(c => !c.caption))
   assert.ok(modes[2].cards.every(c => c.caption.endsWith('…')))
@@ -119,10 +119,24 @@ test('1000 раундов подряд, чередование первого и
   assert.equal(reachable.size, 12)
 })
 
-test('Каждый из 120 рисунков доступен как WebP', async () => {
+test('Каждый из 100 рисунков доступен как WebP', async () => {
   const {readFile} = await import('node:fs/promises')
   for (const {image} of [...groups.at(-1).cards, ...modes[0].cards]) {
     const bytes = await readFile(new URL('../' + image, import.meta.url))
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', image)
+  }
+})
+
+test('Даже до пропуска в каждом задании есть два твёрдых [С]', () => {
+  // Only count the hard contexts present in this particular set of phrases.
+  const hard = /с(?=[аоуы]|л[ао]|п[ао]|т[аоуывр]|н[аоы])/giu
+  const [repeat, compose, finish] = modes.map(m => m.cards)
+  for (const [i, card] of repeat.entries()) {
+    const prompt = finish[i].caption
+    assert.equal(compose[i].image, card.image)
+    assert.equal(finish[i].image, card.image)
+    assert.equal(prompt, card.caption.replace(/[^ ]+$/, '…'))
+    assert.ok((prompt.match(hard) || []).length >= 2, prompt)
+    assert.doesNotMatch(card.caption, /с[еёиюяь]/iu)
   }
 })
