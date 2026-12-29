@@ -1,6 +1,6 @@
 import {Game} from './game.mjs'
-import {groups,modes,sound} from './sound-s.mjs'
-import {createActor} from './actor.mjs'
+import {groups,modes,sound} from './sound-s.mjs?v=120'
+import {createActor} from './actor.mjs?v=120'
 
 const $=id=>document.getElementById(id)
 const actor=createActor($('actor'),press)
@@ -79,9 +79,18 @@ $('soundName').textContent='['+sound+']'
 const form=$('setup')
 const isWords=()=>form.elements.kind.value==='words'
 const decks=()=>isWords()?groups:modes
+function showCount(){
+ const deck=decks().find(d=>d.id===$('deck').value)
+ const count=deck.cards.length
+ const what=isWords()?'Где звук ['+sound+']?':'Задание'
+ const unit=isWords()?['слово','слова','слов']:['предложение','предложения','предложений']
+ const form=new Intl.PluralRules('ru').select(count)
+ $('topic').textContent=what+' · '+count+' '+unit[form==='one'?0:form==='few'?1:2]
+}
+$('deck').onchange=showCount
 function options(){
- $('topic').textContent=isWords()?'Где звук ['+sound+']?':'Задание'
  $('deck').replaceChildren(...decks().map(d=>new Option(d.label,d.id)))
+ showCount()
 }
 options()
 form.onchange=e=>{

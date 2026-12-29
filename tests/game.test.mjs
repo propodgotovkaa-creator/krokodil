@@ -11,7 +11,7 @@ test('Каждый зуб может закрыть пасть на первом
   for (let bad = 0; bad < TEETH; bad++) {
     for (const first of [true, false]) {
       let choices = 0
-      const game = new Game(names, cards, n => {
+      const game = new Game(names, cards.slice(0, 10), n => {
         if (n !== 12) return 0
         choices++
         return bad
@@ -67,10 +67,10 @@ test('Один игрок, пустое имя и число здоровых з
 })
 
 test('Состав всех восьми колод', () => {
-  assert.deepEqual(groups.map(g => g.cards.length), [10, 10, 10, 10, 40])
-  assert.deepEqual(modes.map(g => g.cards.length), [20, 20, 20])
-  assert.equal(new Set(groups.at(-1).cards.map(c => c.caption)).size, 40)
-  assert.equal(new Set([...groups, ...modes].flatMap(g => g.cards.map(c => c.image))).size, 60)
+  assert.deepEqual(groups.map(g => g.cards.length), [20, 20, 20, 20, 80])
+  assert.deepEqual(modes.map(g => g.cards.length), [40, 40, 40])
+  assert.equal(new Set(groups.at(-1).cards.map(c => c.caption)).size, 80)
+  assert.equal(new Set([...groups, ...modes].flatMap(g => g.cards.map(c => c.image))).size, 120)
   assert.ok(modes[0].cards.every(c => c.caption.endsWith('.')))
   assert.ok(modes[1].cards.every(c => !c.caption))
   assert.ok(modes[2].cards.every(c => c.caption.endsWith('…')))
@@ -119,7 +119,7 @@ test('1000 раундов подряд, чередование первого и
   assert.equal(reachable.size, 12)
 })
 
-test('Каждый из 60 рисунков доступен как WebP', async () => {
+test('Каждый из 120 рисунков доступен как WebP', async () => {
   const {readFile} = await import('node:fs/promises')
   for (const {image} of [...groups.at(-1).cards, ...modes[0].cards]) {
     const bytes = await readFile(new URL('../' + image, import.meta.url))
