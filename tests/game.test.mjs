@@ -140,3 +140,36 @@ test('Даже до пропуска в каждом задании есть д�
     assert.doesNotMatch(card.caption, /с[еёиюяь]/iu)
   }
 })
+
+test('Общая очередь сюжетов сохраняется после смены задания и партии', () => {
+ let saved
+ const memory={read:()=>saved,write:value=>{saved=JSON.parse(JSON.stringify(value))}}
+ const seen=new Set()
+ for(let i=0;i<20;i++){
+   const mode=modes[i%3]
+   const game=new Game(names,mode.cards,undefined,memory)
+   const {card}=game.state
+   assert.equal(card.caption,mode.cards.find(c=>c.image===card.image).caption)
+   assert.ok(!seen.has(card.image))
+   seen.add(card.image)
+ }
+ const previous=saved.last
+ const game=new Game(names,modes[0].cards,undefined,memory)
+ assert.notEqual(game.state.card.image,previous)
+})
+
+test('В итогах учитываются завершённые раунды и лучшая одиночная попытка', () => {
+ const solo=new Game(['Лиза'],cards,()=>0)
+ solo.press(1);solo.press(2)
+ assert.equal(solo.state.completed,0)
+ assert.equal(solo.state.best,2)
+ solo.press(0);solo.nextRound();solo.press(1)
+ assert.equal(solo.state.completed,1)
+ assert.equal(solo.state.best,2)
+ const pair=new Game(names,cards,()=>0)
+ pair.press(0)
+ assert.deepEqual(pair.state.scores,[0,1])
+ pair.nextRound();pair.press(0)
+ assert.equal(pair.state.completed,2)
+ assert.deepEqual(pair.state.scores,[1,1])
+})

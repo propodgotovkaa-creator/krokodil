@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#355830">
 <title>Зубастый крокодил · ЛогоЛенд</title>
 <link rel="icon" href="assets/logoland.png">
-<link rel="stylesheet" href="style.css?v=121">
+<link rel="stylesheet" href="style.css?v=122">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -66,12 +66,25 @@
  <div id="card" class="paper" aria-live="polite">
  <img id="picture" alt="" draggable="false"><div id="caption"></div>
  </div>
- <button class="gold" id="skip"><svg><use href="#i-swap"/></svg>Сменить</button>
+ <div class="taskActions">
+  <button class="gold" id="skip"><svg><use href="#i-swap"/></svg>Сменить</button>
+  <button class="link" id="finish">Закончить игру</button>
+ </div>
 </section>
 <section id="result" class="pane" hidden aria-live="polite">
  <div class="paper"><h2 id="caught"></h2><p id="outcome"></p></div>
  <button id="next" class="gold">Следующий раунд</button>
+ <button id="finishRound" class="link">Закончить игру</button>
  <button id="quit" class="link">В главное меню</button>
+</section>
+<section id="summary" class="pane" hidden aria-live="polite">
+ <div class="paper">
+  <h2 id="finalTitle">Игра окончена</h2>
+  <p id="total"></p>
+  <p id="finalDetail"></p>
+ </div>
+ <button id="replay" class="gold">Сыграть ещё</button>
+ <button id="toMenu" class="link">В главное меню</button>
 </section>
 <div id="notice" hidden role="status"></div>
 </div>
@@ -85,7 +98,8 @@
  <p>Побеждает тот, кого крокодил не поймал.</p>
  <p>Проверим, кому сегодня повезёт?</p>
  <p>В одиночном режиме постарайся нажать как можно больше здоровых зубов.</p>
+ <p>Играйте столько раундов, сколько хотите. Нажмите «Закончить игру», чтобы посмотреть общий итог.</p>
 </dialog>
 </main>
-<script type="module" src="main.mjs?v=121"></script>
+<script type="module" src="main.mjs?v=122"></script>
 </body></html>

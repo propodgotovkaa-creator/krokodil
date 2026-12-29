@@ -1,6 +1,6 @@
-import {Game} from './game.mjs'
-import {groups,modes,sound} from './sound-s.mjs?v=121'
-import {createActor} from './actor.mjs?v=121'
+import {Game} from './game.mjs?v=122'
+import {groups,modes,sound} from './sound-s.mjs?v=122'
+import {createActor} from './actor.mjs?v=122'
 
 const $=id=>document.getElementById(id)
 const actor=createActor($('actor'),press)
@@ -62,7 +62,7 @@ for(const evt of ['fullscreenchange','webkitfullscreenchange'])document.addEvent
 syncFull()
 function page(name){
  $('app').dataset.page=name
- for(const id of ['menu','setup','task','result'])$(id).hidden=id!==name
+ for(const id of ['menu','setup','task','result','summary'])$(id).hidden=id!==name
  for(const id of ['score','audio','home'])$(id).hidden=!['task','result'].includes(name)
 }
 function home(){
@@ -70,7 +70,7 @@ function home(){
  actor.reset();page('menu')
  $('skip').disabled=false
 }
-$('home').onclick=$('quit').onclick=$('back').onclick=home
+$('toMenu').onclick=$('home').onclick=$('quit').onclick=$('back').onclick=home
 $('rulesBtn').onclick=()=>$('rules').showModal()
 $('rules').querySelector('button').onclick=()=>$('rules').close()
 $('rules').onclick=e=>{if(e.target===$('rules')&& !e.target.matches(':hover'))$('rules').close()}
@@ -113,7 +113,7 @@ function scoreboard(){
  $('score').setAttribute('aria-label',(ended?'Раунд окончен':'Ходит '+players[turn])+'. '+tally.textContent)
 }
 function lock(value){
- busy=value;actor.activate(!value);$('skip').disabled=value
+ busy=value;actor.activate(!value);$('skip').disabled=value;$('finish').disabled=value
 }
 function fitText(){
  const caption=$('caption')
@@ -138,14 +138,30 @@ async function card(token){
  if(!reduced.matches)$('card').animate([{opacity:.45,transform:'translateY(2%)'},{opacity:1,transform:'none'}],{duration:190})
  lock(false)
 }
-form.onsubmit=async e=>{
- e.preventDefault()
+// All sentence modes share one queue. Only the deck is saved, never names or scores.
+const queues=new Map()
+function memoryFor(deck){
+ const key='krokodil:'+sound+':'+(isWords()?deck.id:'scenes')
+ return {
+  read(){
+   try{return JSON.parse(localStorage.getItem(key))??queues.get(key)}
+   catch{return queues.get(key)}
+  },
+  write(data){
+   queues.set(key,data)
+   try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+  }
+ }
+}
+form.onsubmit=e=>{e.preventDefault();startGame()}
+$('replay').onclick=()=>startGame()
+async function startGame(){
  if(busy)return
  const token=++epoch
  lock(true);setFull(true);unlock()
  const deck=decks().find(d=>d.id===$('deck').value)
  const names=[$('n1').value,$('n2').value].slice(0,Number(form.elements.count.value))
- game=new Game(names,deck.cards)
+ game=new Game(names,deck.cards,undefined,memoryFor(deck))
  actor.reset();page('task');scoreboard()
  await actor.loaded
  if(token!==epoch)return
@@ -180,12 +196,12 @@ async function press(i){
  const {players,winner,turn,pressed}=game.state
  $('caught').textContent=winner===null?'Крокодил поймал тебя!':players[turn]+', крокодил тебя поймал!'
  $('outcome').textContent=winner===null?'Здоровых зубов — '+pressed.length:'Победитель раунда — '+players[winner]+'!'
- page('result');busy=false
+ page('result');busy=false;$('finishRound').disabled=false
 }
 $('next').onclick=async()=>{
  if(busy||!game?.nextRound())return
  const token=epoch
- lock(true);actor.pose('snap')
+ lock(true);$('finishRound').disabled=true;actor.pose('snap')
  await delay(125)
  if(token!==epoch)return
  actor.reset();actor.pose('blink')
@@ -193,6 +209,24 @@ $('next').onclick=async()=>{
  if(token!==epoch)return
  actor.pose('open');page('task');scoreboard();await card(token)
 }
+
+function finishGame(){
+ if(busy||!game)return
+ const {players,scores,best,completed}=game.state
+ epoch++
+ actor.activate(false)
+ actor.pose('closed')
+ const solo=players.length===1
+ const tied=scores[0]===scores[1]
+ $('finalTitle').textContent=solo||!completed?'Игра окончена':tied?'Ничья!':
+   'Победитель — '+players[scores[0]>scores[1]?0:1]+'!'
+ $('total').textContent=solo?'Лучший результат — '+best+' из 11':players[0]+'  '+scores[0]+' : '+scores[1]+'  '+players[1]
+ $('finalDetail').textContent='Завершено раундов — '+completed
+ game=null
+ page('summary')
+ $('replay').focus({preventScroll:true})
+}
+$('finish').onclick=$('finishRound').onclick=finishGame
 
 // Keep the original artwork intact. Only mask the white field when displaying it.
 const logo=document.querySelector('.logo')
