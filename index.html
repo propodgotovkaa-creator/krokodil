@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#355830">
+<title>Зубастый крокодил · ЛогоЛенд</title>
+<link rel="icon" href="assets/logoland.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 10 11 2q1-1 2 0l9 8q2 2-1 2h-1v9q0 1-1 1h-5v-7h-4v7H5q-1 0-1-1v-9H3q-3 0-1-2"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="i-small" viewBox="0 0 24 24"><path d="M8 3v5H3m18 0h-5V3m0 18v-5h5M3 16h5v5"/></symbol>
+<symbol id="i-audio" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 9q0-1 1-1h4l5-5q2-2 2 1v16q0 3-2 1l-5-5H2q-1 0-1-1Z"/><path d="M16 8q4 4 0 8m3-12q7 8 0 16" stroke-width="2.1"/></symbol>
+<symbol id="i-muted" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M1 9q0-1 1-1h4l5-5q2-2 2 1v16q0 3-2 1l-5-5H2q-1 0-1-1Z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5m5 6a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<main id="app" data-page="menu">
+<div id="stage">
+<header>
+ <div class="brand"><img class="logo" alt="ЛогоЛенд" src="assets/logoland.png"></div>
+ <div id="score" aria-live="polite" hidden></div>
+ <nav>
+ <button id="audio" hidden><svg><use href="#i-audio"/></svg></button>
+ <button id="home" hidden aria-label="В главное меню" title="В главное меню"><svg><use href="#i-home"/></svg></button>
+ <button id="full" aria-label="На весь экран" title="На весь экран"><svg><use href="#i-full"/></svg></button>
+ </nav>
+</header>
+<div id="actor"><canvas width="1080" height="844" aria-label="Крокодил"></canvas></div>
+<section id="menu" class="pane">
+ <h1>Зубастый<br><span>крокодил</span></h1>
+ <p>Автоматизация звука <b id="soundName"></b></p>
+ <button id="play" class="gold">Играть</button>
+ <button id="rulesBtn" class="link">Правила игры</button>
+</section>
+<form id="setup" class="paper" hidden>
+ <button type="button" id="back" class="close" aria-label="Назад"><svg><use href="#i-close"/></svg></button>
+ <h2>Настройки игры</h2>
+ <div class="columns">
+ <fieldset><legend>Кто играет?</legend>
+ <div class="switch">
+ <label><input type="radio" name="count" value="1">Один</label>
+ <label><input type="radio" name="count" value="2" checked>Вдвоём</label>
+ </div>
+ <input id="n1" type="text" aria-label="Имя первого игрока" placeholder="Игрок 1" maxlength="16" autocomplete="off">
+ <input id="n2" type="text" aria-label="Имя второго игрока" placeholder="Игрок 2" maxlength="16" autocomplete="off">
+ </fieldset>
+ <fieldset><legend>Что тренируем?</legend>
+ <div class="switch">
+ <label><input type="radio" name="kind" value="words" checked>Слова</label>
+ <label><input type="radio" name="kind" value="phrases">Предложения</label>
+ </div>
+ <label for="deck" id="topic"></label>
+ <select id="deck"></select>
+ </fieldset></div>
+ <button id="begin" class="gold">Начать игру</button>
+</form>
+<section id="task" class="pane" hidden>
+ <div id="card" class="paper" aria-live="polite">
+ <img id="picture" alt="" draggable="false"><div id="caption"></div>
+ </div>
+ <button class="gold" id="skip"><svg><use href="#i-swap"/></svg>Сменить</button>
+</section>
+<section id="result" class="pane" hidden aria-live="polite">
+ <div class="paper"><h2 id="caught"></h2><p id="outcome"></p></div>
+ <button id="next" class="gold">Следующий раунд</button>
+ <button id="quit" class="link">В главное меню</button>
+</section>
+<div id="notice" hidden role="status"></div>
+</div>
+<dialog class="paper" id="rules" aria-labelledby="rulesTitle">
+ <button class="close" aria-label="Закрыть правила"><svg><use href="#i-close"/></svg></button>
+ <h2 id="rulesTitle">Правила игры</h2>
+ <p><strong>У крокодила болит один зуб. Но никто не знает какой!</strong></p>
+ <p>По очереди выполняйте речевые задания и нажимайте на любой свободный зуб крокодила.</p>
+ <p>Если зуб здоровый, он опустится, а ход перейдёт следующему игроку.</p>
+ <p>Если зуб больной, крокодил захлопнет пасть!</p>
+ <p>Побеждает тот, кого крокодил не поймал.</p>
+ <p>Проверим, кому сегодня повезёт?</p>
+ <p>В одиночном режиме постарайся нажать как можно больше здоровых зубов.</p>
+</dialog>
+</main>
+<script type="module" src="main.mjs"></script>
+</body></html>
